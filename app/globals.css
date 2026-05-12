@@ -1,0 +1,134 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-geist: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-geist-mono: 'Geist Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #000000;
+  color: #ebebeb;
+  font-family: var(--font-geist);
+  font-weight: 400;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ============ Hero animations ============ */
+.title-line {
+  display: block;
+  overflow: hidden;
+}
+.title-line > span {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.title-line.delay-1 > span { animation-delay: 1.3s; }
+.title-line.delay-2 > span { animation-delay: 1.45s; }
+
+@keyframes rise {
+  to { transform: translateY(0); }
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards;
+}
+.fade-up.delay-1 { animation-delay: 1.2s; }
+.fade-up.delay-2 { animation-delay: 1.9s; }
+.fade-up.delay-3 { animation-delay: 2.1s; }
+.fade-up.delay-4 { animation-delay: 2.4s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ Reveal on scroll ============ */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal.delay-1 { transition-delay: 0.1s; }
+.reveal.delay-2 { transition-delay: 0.2s; }
+.reveal.delay-3 { transition-delay: 0.3s; }
+
+/* ============ Preloader ============ */
+.preloader-bar {
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: barFill 2s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+}
+@keyframes barFill {
+  to { transform: scaleX(1); }
+}
+
+/* ============ Persistent CTA bar ============ */
+.cta-bar-in {
+  transform: translateY(120%);
+  animation: ctaIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 2.4s forwards;
+}
+@keyframes ctaIn {
+  to { transform: translateY(0); }
+}
+
+/* ============ Scroll cue arrow ============ */
+.scroll-arrow {
+  animation: scrollNudge 1.8s ease-in-out infinite;
+}
+@keyframes scrollNudge {
+  0%, 100% { transform: rotate(45deg) translate(0, 0); opacity: 1; }
+  50% { transform: rotate(45deg) translate(3px, 3px); opacity: 0.4; }
+}
+
+/* ============ Diagonal stripe accent (from logo) ============ */
+.stripe-accent {
+  background: repeating-linear-gradient(
+    -65deg,
+    #e1261c,
+    #e1261c 8px,
+    transparent 8px,
+    transparent 14px,
+    #a41b14 14px,
+    #a41b14 22px,
+    transparent 22px,
+    transparent 28px
+  );
+}
+
+/* ============ Drag pill rotation ============ */
+.drag-spin {
+  animation: spin 16s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============ Blink (status dots) ============ */
+.blink {
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}

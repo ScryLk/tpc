@@ -114,12 +114,12 @@ export function ContactModal() {
         if (e.target === e.currentTarget) close()
       }}
     >
-      <div className="relative w-full max-w-[540px] max-h-[92vh] overflow-y-auto bg-bg-surface border border-line rounded-3xl p-7 md:p-9">
+      <div className="relative w-full max-w-[540px] max-h-[92dvh] overflow-y-auto overscroll-contain bg-bg-surface border border-line rounded-3xl p-7 md:p-9">
         <button
           onClick={close}
           aria-label="Fechar"
           type="button"
-          className="absolute top-4 right-4 w-9 h-9 rounded-full grid place-items-center bg-bg-elevated border border-line hover:bg-red hover:border-red transition-colors text-ink"
+          className="lg-icon absolute top-4 right-4 w-9 h-9 rounded-full grid place-items-center cursor-pointer"
         >
           <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
             <path d="M18 6L6 18M6 6l12 12" />
@@ -139,19 +139,19 @@ export function ContactModal() {
                 href={BUSINESS.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-full bg-red text-ink text-sm font-medium hover:bg-red-dark transition-colors"
+                className="lg-btn-primary flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-full text-sm font-medium"
               >
                 <WhatsAppIcon />
-                Falar agora
+                <span>Falar agora</span>
               </a>
               <a
                 href={BUSINESS.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-full bg-bg-elevated border border-line text-ink text-sm font-medium hover:border-red hover:text-red transition-all"
+                className="lg-btn flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-full text-sm font-medium"
               >
                 <InstagramIcon />
-                {BUSINESS.instagramHandle}
+                <span>{BUSINESS.instagramHandle}</span>
               </a>
             </div>
             <p className="text-[11px] text-ink-subtle text-center mb-5">
@@ -238,7 +238,7 @@ export function ContactModal() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 px-6 py-3.5 rounded-full bg-red text-ink text-sm font-medium hover:bg-red-dark transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="lg-btn-primary mt-2 px-6 py-3.5 rounded-full text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {submitting ? (
                   <>
@@ -280,17 +280,17 @@ function SuccessPanel({ onClose }: { onClose: () => void }) {
           href={BUSINESS.whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-full bg-red text-ink text-sm font-medium hover:bg-red-dark transition-colors"
+          className="lg-btn-primary flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-full text-sm font-medium"
         >
           <WhatsAppIcon />
-          Falar no WhatsApp
+          <span>Falar no WhatsApp</span>
         </a>
         <button
           type="button"
           onClick={onClose}
-          className="flex-1 px-4 py-3 rounded-full bg-bg-elevated border border-line text-ink text-sm font-medium hover:border-red hover:text-red transition-all"
+          className="lg-btn flex-1 px-4 py-3 rounded-full text-sm font-medium cursor-pointer"
         >
-          Voltar ao site
+          <span>Voltar ao site</span>
         </button>
       </div>
     </div>

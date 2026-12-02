@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,7 +6,10 @@
 
 :root {
   --font-geist: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
   --font-geist-mono: 'Geist Mono', ui-monospace, monospace;
+  --acc: #e1261c;
+  --scroll-progress: 0;
 }
 
 * {
@@ -14,7 +17,26 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 body {
@@ -28,42 +50,73 @@ body {
   min-height: 100vh;
 }
 
+/* ============ Editorial serif emphasis ============ */
+.editorial-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* ============ Ambient studio glow driven by --acc ============ */
+.studio-ambient {
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 42%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 68%),
+    radial-gradient(ellipse 45% 38% at 72% 70%, rgba(255, 255, 255, 0.04), transparent 60%);
+  transition: background 0.9s ease;
+}
+
+/* ============ Top scroll progress bar (compositor-only) ============ */
+.scroll-progress-bar {
+  transform: scaleX(var(--scroll-progress));
+  transform-origin: left center;
+}
+
 /* ============ Hero animations ============ */
 .title-line {
   display: block;
   overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
 }
 .title-line > span {
   display: inline-block;
-  transform: translateY(110%);
-  animation: rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  transform: translateY(112%);
+  opacity: 0;
+  animation: rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-.title-line.delay-1 > span { animation-delay: 1.3s; }
-.title-line.delay-2 > span { animation-delay: 1.45s; }
+.title-line.delay-1 > span { animation-delay: 0.85s; }
+.title-line.delay-2 > span { animation-delay: 1.0s; }
 
 @keyframes rise {
-  to { transform: translateY(0); }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .fade-up {
   opacity: 0;
-  animation: fadeUp 0.8s ease forwards;
+  transform: translateY(22px);
+  animation: fadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-.fade-up.delay-1 { animation-delay: 1.2s; }
-.fade-up.delay-2 { animation-delay: 1.9s; }
-.fade-up.delay-3 { animation-delay: 2.1s; }
-.fade-up.delay-4 { animation-delay: 2.4s; }
+.fade-up.delay-1 { animation-delay: 0.75s; }
+.fade-up.delay-2 { animation-delay: 1.15s; }
+.fade-up.delay-3 { animation-delay: 1.3s; }
+.fade-up.delay-4 { animation-delay: 1.5s; }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* ============ Reveal on scroll ============ */
+/* ============ Reveal on scroll (compositor-only) ============ */
 .reveal {
   opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translateY(34px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .reveal.in-view {
   opacity: 1;
@@ -73,11 +126,403 @@ body {
 .reveal.delay-2 { transition-delay: 0.2s; }
 .reveal.delay-3 { transition-delay: 0.3s; }
 
+/* ============ SVG stroke draw animation ============ */
+.svg-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.in-view .svg-draw,
+.svg-draw.active {
+  stroke-dashoffset: 0;
+}
+
+/* ============ Infinite Marquee ============ */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+@keyframes marqueeScroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(235, 235, 235, 0.28);
+}
+
+/* ============ Glassmorphic telemetry cards (lightweight blur over WebGL) ============ */
+.glass-chip {
+  background: rgba(10, 10, 13, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 42px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ============ Liquid Glass Buttons (liquidglassdesign.com / iOS 26 style) ============ */
+:where(.lg-btn, .lg-btn-primary, .lg-icon, .lg-bar, .lg-segment-pill) {
+  position: relative;
+}
+
+.lg-btn,
+.lg-btn-primary,
+.lg-bar {
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+.lg-icon {
+  overflow: hidden;
+  isolation: isolate;
+  backface-visibility: hidden;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+/* Top-left liquid specular corner highlight */
+.lg-btn::before,
+.lg-btn-primary::before,
+.lg-icon::before,
+.lg-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    125% 80% at 22% 0%,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    transparent 62%
+  );
+  transition: opacity 200ms ease;
+  z-index: 0;
+}
+
+/* Keep resting icon buttons calm and smoked so only the hovered button lights up */
+.lg-icon::before {
+  opacity: 0.22;
+}
+
+/* Subtle diagonal glass sheen sweep on hover (compositor-only transform) */
+.lg-btn::after,
+.lg-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: -40% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 62%
+  );
+  transform: translate3d(-65%, 0, 0);
+  transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+}
+
+:where(.lg-btn, .lg-btn-primary, .lg-icon, .lg-bar) > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Clear / Neutral Liquid Glass Pill */
+.lg-btn {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 8px 24px -6px rgba(0, 0, 0, 0.48);
+}
+
+/* Tinted Crimson Primary Liquid Glass Pill */
+.lg-btn-primary {
+  background-color: rgba(218, 34, 24, 0.72);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 198, 192, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(110, 10, 6, 0.38),
+    inset 0 0 16px rgba(255, 115, 100, 0.22),
+    0 12px 28px -8px rgba(225, 38, 28, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.38);
+}
+
+/* Circular Liquid Glass Icon Button (smoked at rest, lights up individually on hover without backdrop-filter tile seams) */
+.lg-icon {
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  color: rgba(235, 235, 235, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 6px 16px -6px rgba(0, 0, 0, 0.55);
+}
+
+/* Floating Liquid Glass Capsule Bar */
+.lg-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(225, 38, 28, 0.72) 0%,
+    rgba(165, 20, 14, 0.68) 100%
+  );
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 200, 194, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(90, 8, 6, 0.4),
+    0 18px 42px -12px rgba(225, 38, 28, 0.45),
+    0 10px 26px rgba(0, 0, 0, 0.5);
+}
+
+/* Floating Liquid Glass Header Island (Plaswill 3-island architecture) */
+.lg-island {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: rgba(16, 16, 20, 0.62);
+  -webkit-backdrop-filter: blur(12px) saturate(175%);
+  backdrop-filter: blur(12px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px -10px rgba(0, 0, 0, 0.65);
+  transition:
+    width 520ms cubic-bezier(0.65, 0, 0.35, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.lg-island::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    122deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.04) 36%,
+    transparent 60%
+  );
+  z-index: 0;
+}
+
+.lg-island::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    140px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.22),
+    transparent 70%
+  );
+  transition: opacity 240ms ease;
+  z-index: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lg-island:hover::after {
+    opacity: 1;
+  }
+  .lg-island:hover {
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+}
+
+:where(.lg-island) > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lg-nav-pill {
+  position: relative;
+  color: rgba(235, 235, 235, 0.78);
+  border: 1px solid transparent;
+  transition:
+    color 160ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lg-nav-pill:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+}
+
+.lg-nav-pill:active {
+  transform: scale(0.96);
+}
+
+/* Segmented Liquid Glass Control (Configurator Stage selector) */
+.lg-segment-track {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.lg-segment-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(236, 48, 38, 0.72) 0%,
+    rgba(195, 24, 16, 0.62) 100%
+  );
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 195, 190, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(100, 10, 6, 0.35),
+    0 6px 18px -4px rgba(225, 38, 28, 0.5);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lg-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.48);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+      0 12px 28px -6px rgba(0, 0, 0, 0.55);
+  }
+  .lg-btn-primary:hover {
+    background-color: rgba(236, 46, 36, 0.86);
+    border-color: rgba(255, 215, 210, 0.62);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      inset 0 -1px 0 rgba(120, 10, 6, 0.38),
+      inset 0 0 18px rgba(255, 130, 115, 0.28),
+      0 16px 34px -8px rgba(225, 38, 28, 0.66),
+      0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+  .lg-icon:hover {
+    background-color: rgba(225, 38, 28, 0.78);
+    color: #ffffff;
+    border-color: rgba(255, 200, 194, 0.56);
+    transform: translateY(-2px) scale(1.04) translateZ(0);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.68),
+      inset 0 -1px 0 rgba(110, 10, 6, 0.38),
+      0 10px 24px -6px rgba(225, 38, 28, 0.58);
+  }
+  .lg-icon:hover::before {
+    opacity: 1;
+  }
+  .lg-btn:hover::after,
+  .lg-btn-primary:hover::after {
+    transform: translate3d(70%, 0, 0);
+  }
+}
+
+.lg-btn:active,
+.lg-btn-primary:active,
+.lg-icon:active {
+  transform: scale(0.97);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.lg-btn:focus-visible,
+.lg-btn-primary:focus-visible,
+.lg-icon:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 3px;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .lg-btn,
+  .lg-icon,
+  .lg-island {
+    background: rgba(24, 24, 28, 0.94);
+  }
+  .lg-btn-primary,
+  .lg-bar {
+    background: #c81e17;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-btn,
+  .lg-icon,
+  .lg-island {
+    background: #18181c;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+  .lg-btn-primary,
+  .lg-bar,
+  .lg-segment-pill {
+    background: #d62018;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+  .lg-btn::before,
+  .lg-btn::after,
+  .lg-btn-primary::before,
+  .lg-btn-primary::after,
+  .lg-icon::before,
+  .lg-bar::before {
+    display: none;
+  }
+}
+
 /* ============ Preloader ============ */
 .preloader-bar {
   transform: scaleX(0);
   transform-origin: left;
-  animation: barFill 2s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+  animation: barFill 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
 }
 @keyframes barFill {
   to { transform: scaleX(1); }
@@ -86,7 +531,7 @@ body {
 /* ============ Persistent CTA bar ============ */
 .cta-bar-in {
   transform: translateY(120%);
-  animation: ctaIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 2.4s forwards;
+  animation: ctaIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.6s forwards;
 }
 @keyframes ctaIn {
   to { transform: translateY(0); }
@@ -131,4 +576,60 @@ body {
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.2; }
+}
+
+/* ============ Giant closing watermark ============ */
+.watermark-text {
+  background: linear-gradient(180deg, rgba(235, 235, 235, 0.14) 0%, rgba(235, 235, 235, 0.02) 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ============ Custom Cursor (desktop pointer: fine) ============ */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 900;
+  pointer-events: none;
+  border-radius: 9999px;
+  transform: translate3d(-100px, -100px, 0);
+  transition:
+    width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    opacity 0.25s ease;
+}
+
+/* ============ Reduced motion support ============ */
+@media (prefers-reduced-motion: reduce) {
+  .title-line > span,
+  .fade-up,
+  .reveal,
+  .cta-bar-in,
+  .preloader-bar {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .marquee-track,
+  .drag-spin,
+  .scroll-arrow,
+  .blink {
+    animation: none !important;
+  }
+  .svg-draw {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+  .lg-btn,
+  .lg-btn-primary,
+  .lg-icon,
+  .lg-btn::after,
+  .lg-btn-primary::after {
+    transition: none !important;
+  }
 }

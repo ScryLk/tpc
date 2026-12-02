@@ -1,131 +1,203 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { useRef } from 'react'
+import { useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { useReveal } from '@/lib/hooks/useReveal'
-import { useScrollProgress } from '@/lib/hooks/useScrollProgress'
-import { HeroCar } from './HeroCar'
-
-const CarScene = dynamic(() => import('./CarScene'), {
-  ssr: false,
-  loading: () => null,
-})
+import { stageState } from '@/lib/stage-store'
 
 export function Study() {
-  const sectionRef = useRef<HTMLDivElement>(null)
   const head = useReveal<HTMLDivElement>()
   const card1 = useReveal<HTMLDivElement>()
   const card2 = useReveal<HTMLDivElement>()
   const card3 = useReveal<HTMLDivElement>()
-  const scrollProgress = useScrollProgress({ targetRef: sectionRef })
+
+  const isDragging = useRef(false)
+  const lastX = useRef(0)
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    isDragging.current = true
+    stageState.isDraggingCar = true
+    lastX.current = e.clientX
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDragging.current) return
+    const dx = e.clientX - lastX.current
+    lastX.current = e.clientX
+    stageState.dragYaw += dx * 0.008
+  }
+
+  const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDragging.current) return
+    isDragging.current = false
+    stageState.isDraggingCar = false
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+  }
 
   return (
-    <section ref={sectionRef} className="relative py-10 md:py-20 pb-12 md:pb-16">
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10">
+    <section
+      id="estudo"
+      className="relative z-[5] scroll-mt-24 pt-20 pb-20 lg:pt-24 lg:pb-32 lg:min-h-[104vh] flex flex-col justify-between"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 md:px-10 w-full">
         <div
           ref={head.ref}
-          className={`reveal ${head.inView ? 'in-view' : ''} text-center mb-10 md:mb-20`}
+          className={`reveal ${head.inView ? 'in-view' : ''} text-center mb-8 lg:mb-14`}
         >
-          <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-ink-muted mb-7">
+          <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-ink-muted mb-5">
             Estude o teu motor
           </div>
-          <h2 className="font-sans font-medium text-display-lg max-w-[980px] mx-auto">
-            Tudo o que mora dentro <em className="not-italic text-red italic font-normal">da sua ECU</em>, agora ao seu lado.
+          <h2 className="font-sans font-normal text-display-lg max-w-[980px] mx-auto">
+            Tudo o que mora dentro{' '}
+            <em className="editorial-accent text-red">da sua ECU</em>, agora ao seu lado.
           </h2>
         </div>
 
-        {/* Stage: floating cards + central car */}
-        <div className="relative w-full aspect-[16/10] min-h-[280px] md:min-h-[400px] flex items-center justify-center">
-
-          {/* Card: Diagnóstico (top-right) */}
+        {/* Interactive orbital stage over the persistent 3D Ferrari (lg+) */}
+        <div
+          data-cursor="drag"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          className="relative w-full min-h-[320px] lg:min-h-[560px] flex items-center justify-center touch-pan-y select-none lg:cursor-grab lg:active:cursor-grabbing"
+        >
+          {/* Card 1: Diagnóstico (top-right) */}
           <article
             ref={card1.ref}
-            className={`reveal ${card1.inView ? 'in-view' : ''} absolute top-[4%] right-[2%] z-[5] w-[240px] p-5 rounded-2xl bg-bg-surface border border-line shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] hidden md:block`}
+            className={`reveal ${card1.inView ? 'in-view' : ''} glass-chip absolute top-[4%] right-[1%] z-[5] w-[250px] p-5 rounded-2xl hidden lg:block pointer-events-auto`}
           >
-            <div className="w-1.5 h-1.5 bg-red rounded-full mb-3" />
-            <div className="w-full h-[110px] bg-bg-elevated rounded-xl mb-4 overflow-hidden">
-              <svg viewBox="0 0 240 110" preserveAspectRatio="xMidYMid slice" className="w-full h-full">
-                <rect width="240" height="110" fill="#141414" />
-                <rect x="92" y="12" width="56" height="92" rx="9" fill="#000" stroke="#2a2a30" strokeWidth="1" />
-                <rect x="100" y="22" width="40" height="6" rx="2" fill="rgba(255,255,255,0.15)" />
-                <rect x="100" y="34" width="30" height="4" rx="1" fill="#e1261c" />
-                <rect x="100" y="42" width="40" height="3" rx="1" fill="rgba(255,255,255,0.2)" />
-                <rect x="100" y="48" width="40" height="3" rx="1" fill="rgba(255,255,255,0.2)" />
-                <rect x="100" y="54" width="32" height="3" rx="1" fill="rgba(255,255,255,0.2)" />
-                <text x="120" y="92" fill="#e1261c" fontFamily="Geist" fontSize="12" fontWeight="700" textAnchor="middle">86%</text>
+            <div className="flex items-center justify-between mb-3">
+              <span className="w-1.5 h-1.5 bg-red rounded-full blink" />
+              <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-subtle">
+                LIVE TELEMETRY
+              </span>
+            </div>
+            <div className="w-full h-[92px] bg-bg/70 rounded-xl mb-3.5 overflow-hidden border border-line">
+              <svg viewBox="0 0 240 92" className="w-full h-full">
+                <path
+                  d="M 12 64 L 48 64 L 62 32 L 76 74 L 94 22 L 112 64 L 154 64 L 170 40 L 184 68 L 202 26 L 228 64"
+                  fill="none"
+                  stroke="#e1261c"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  pathLength={100}
+                  className="svg-draw"
+                />
+                <text x="16" y="20" fill="rgba(255,255,255,0.45)" fontFamily="Geist Mono" fontSize="9">
+                  KNOCK 0.0° · AFR 12.6
+                </text>
               </svg>
             </div>
-            <h3 className="font-sans font-medium text-[15px] tracking-tight leading-tight mb-2">
+            <h3 className="font-sans font-medium text-[15px] tracking-tight leading-tight mb-1.5">
               Diagnóstico em tempo real
             </h3>
             <p className="text-[12.5px] text-ink-muted leading-relaxed">
-              Veja todos os sensores do motor pelo app a qualquer momento, sem voltar pra oficina.
+              Leitura de todos os sensores críticos antes, durante e depois da calibração.
             </p>
           </article>
 
-          {/* Card: Mapa Stage (bottom-left) */}
+          {/* Card 2: Mapa Stage (bottom-left) */}
           <article
             ref={card2.ref}
-            className={`reveal ${card2.inView ? 'in-view' : ''} delay-1 absolute bottom-[6%] left-[2%] z-[5] w-[240px] p-5 rounded-2xl bg-bg-surface border border-line shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] hidden md:block`}
+            className={`reveal ${card2.inView ? 'in-view' : ''} delay-1 glass-chip absolute bottom-[6%] left-[1%] z-[5] w-[250px] p-5 rounded-2xl hidden lg:block pointer-events-auto`}
           >
-            <div className="w-1.5 h-1.5 bg-red rounded-full mb-3" />
-            <div className="w-full h-[110px] bg-bg-elevated rounded-xl mb-4 overflow-hidden">
-              <svg viewBox="0 0 240 110" preserveAspectRatio="xMidYMid slice" className="w-full h-full">
-                <rect width="240" height="110" fill="#141414" />
-                <path d="M 20 90 Q 80 88 110 70 T 200 30" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2" />
-                <path d="M 20 95 Q 80 92 110 80 T 200 55" fill="none" stroke="#e1261c" strokeWidth="2" />
-                <line x1="20" y1="20" x2="20" y2="98" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <line x1="20" y1="98" x2="220" y2="98" stroke="rgba(255,255,255,0.2)" strokeWidth="0.5" />
-                <text x="178" y="22" fill="#e1261c" fontFamily="Geist Mono" fontSize="9" fontWeight="500">+25%</text>
-                <text x="180" y="48" fill="rgba(255,255,255,0.4)" fontFamily="Geist Mono" fontSize="8">stock</text>
+            <div className="flex items-center justify-between mb-3">
+              <span className="w-1.5 h-1.5 bg-red rounded-full" />
+              <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-subtle">
+                DYNO CURVE
+              </span>
+            </div>
+            <div className="w-full h-[92px] bg-bg/70 rounded-xl mb-3.5 overflow-hidden border border-line">
+              <svg viewBox="0 0 240 92" className="w-full h-full">
+                <path
+                  d="M 20 78 Q 85 74 125 56 T 218 28"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.28)"
+                  strokeWidth="1.8"
+                />
+                <path
+                  d="M 20 82 Q 85 70 125 42 T 218 14"
+                  fill="none"
+                  stroke="#e1261c"
+                  strokeWidth="2.2"
+                  pathLength={100}
+                  className="svg-draw"
+                />
+                <text x="176" y="18" fill="#e1261c" fontFamily="Geist Mono" fontSize="9" fontWeight="500">
+                  +25% cv
+                </text>
+                <text x="176" y="42" fill="rgba(255,255,255,0.4)" fontFamily="Geist Mono" fontSize="8">
+                  stock
+                </text>
               </svg>
             </div>
-            <h3 className="font-sans font-medium text-[15px] tracking-tight leading-tight mb-2">
+            <h3 className="font-sans font-medium text-[15px] tracking-tight leading-tight mb-1.5">
               Mapa próprio Stage 1/2/3
             </h3>
             <p className="text-[12.5px] text-ink-muted leading-relaxed">
-              Calibração desenvolvida sobre o arquivo do seu motor, dentro da margem do fabricante.
+              Calibração sob medida sobre o arquivo da sua ECU, dentro da margem do fabricante.
             </p>
           </article>
 
-          {/* Card: OBD-II (mid-right) */}
+          {/* Card 3: OBD-II (bottom-right) */}
           <article
             ref={card3.ref}
-            className={`reveal ${card3.inView ? 'in-view' : ''} delay-2 absolute top-1/2 -translate-y-1/2 right-0 z-[5] w-[240px] p-5 rounded-2xl bg-bg-surface border border-line shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] hidden lg:block`}
+            className={`reveal ${card3.inView ? 'in-view' : ''} delay-2 glass-chip absolute bottom-[6%] right-[1%] z-[5] w-[240px] p-5 rounded-2xl hidden lg:block pointer-events-auto`}
           >
-            <div className="w-1.5 h-1.5 bg-red rounded-full mb-3" />
-            <div className="w-full h-[110px] bg-bg-elevated rounded-xl mb-4 overflow-hidden">
-              <svg viewBox="0 0 240 110" preserveAspectRatio="xMidYMid slice" className="w-full h-full">
-                <rect width="240" height="110" fill="#141414" />
-                <g transform="translate(60, 18)">
-                  <rect x="0" y="0" width="120" height="74" rx="6" fill="#000" />
-                  <rect x="10" y="10" width="100" height="20" rx="2" fill="#1f1f24" />
-                  <g fill="#3a3a40">
-                    {Array.from({ length: 8 }).map((_, i) => (
-                      <rect key={i} x={14 + i * 10} y={14} width={6} height={3} />
-                    ))}
-                  </g>
-                  <circle cx="60" cy="50" r="3" fill="#e1261c" />
-                  <text x="60" y="68" fill="rgba(255,255,255,0.5)" fontFamily="Geist Mono" fontSize="6" textAnchor="middle">OBD-II</text>
-                </g>
-              </svg>
+            <div className="flex items-center justify-between mb-3">
+              <span className="w-1.5 h-1.5 bg-red rounded-full" />
+              <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-subtle">
+                OBD-II DIRECT
+              </span>
             </div>
-            <h3 className="font-sans font-medium text-[15px] tracking-tight leading-tight mb-2">
-              Plug-and-go via OBD-II
+            <h3 className="font-sans font-medium text-[15px] tracking-tight leading-tight mb-1.5">
+              Plug-and-go sem solda
             </h3>
             <p className="text-[12.5px] text-ink-muted leading-relaxed">
-              Sem furar fiação. O carro sai do mesmo jeito que entrou, só com mapa novo.
+              Sem abrir chicote nem cortar fiação. Backup salvo e reversível a qualquer momento.
             </p>
           </article>
 
-          {/* Mobile: SVG fallback (avoids WebGL/FBX/HDR overhead on small devices) */}
-          <div className="absolute inset-0 z-[1] flex items-center justify-center px-4 md:hidden" style={{ opacity: 0.7 }}>
-            <HeroCar />
+          {/* Subtle drag hint pill */}
+          <div className="hidden lg:flex absolute bottom-2 left-1/2 -translate-x-1/2 items-center gap-2 px-3.5 py-1.5 rounded-full border border-line bg-bg/65 backdrop-blur-md font-mono text-[10px] tracking-[0.16em] uppercase text-ink-muted pointer-events-none">
+            <span className="w-1.5 h-1.5 rounded-full bg-red" />
+            <span>Arraste para girar a Ferrari 458</span>
           </div>
 
-          {/* md+: R3F 3D scene */}
-          <div className="absolute inset-0 z-[1] hidden md:block">
-            <CarScene scrollProgress={scrollProgress} />
+          {/* Mobile & tablet open 360 live 3D Ferrari stage + clean responsive card grid */}
+          <div className="w-full lg:hidden flex flex-col gap-6">
+            <div className="h-[230px] sm:h-[290px] w-full flex items-end justify-center pb-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-line bg-bg/70 backdrop-blur-sm font-mono text-[10px] tracking-[0.14em] uppercase text-ink-muted pointer-events-none">
+                <span className="w-1.5 h-1.5 rounded-full bg-red" />
+                <span>Arraste para girar em 3D</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                {
+                  title: 'Diagnóstico em tempo real',
+                  desc: 'Leitura completa de sensores críticos antes e depois da calibração.',
+                },
+                {
+                  title: 'Mapa próprio Stage 1/2/3',
+                  desc: 'Calibração sob medida sobre o arquivo original da sua ECU.',
+                },
+                {
+                  title: 'Plug-and-go via OBD-II',
+                  desc: 'Sem furar fiação. Backup integral salvo e reversível.',
+                },
+              ].map((c) => (
+                <div key={c.title} className="glass-chip rounded-2xl p-5">
+                  <div className="w-1.5 h-1.5 bg-red rounded-full mb-3" />
+                  <h3 className="font-sans font-medium text-base mb-1.5">{c.title}</h3>
+                  <p className="text-sm text-ink-muted leading-relaxed">{c.desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

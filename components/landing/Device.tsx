@@ -35,6 +35,7 @@ const SCREENS: Screen[] = [
 export function Device() {
   const text = useReveal<HTMLDivElement>()
   const visual = useReveal<HTMLDivElement>()
+  const liveTrack = useReveal<HTMLElement>({ once: false, threshold: 0.05 })
 
   const [screenIdx, setScreenIdx] = useState(0)
   const [tick, setTick] = useState(0)
@@ -43,9 +44,10 @@ export function Device() {
   const dragStartX = useRef(0)
 
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 90)
+    if (!liveTrack.inView) return
+    const id = setInterval(() => setTick((t) => t + 1), 220)
     return () => clearInterval(id)
-  }, [])
+  }, [liveTrack.inView])
 
   const screen = SCREENS[screenIdx]
   const valueText = screen.format(tick)
@@ -74,12 +76,20 @@ export function Device() {
   }
 
   return (
-    <section className="pt-16 md:pt-36 pb-12 md:pb-16">
+    <section
+      id="dispositivo"
+      ref={liveTrack.ref}
+      className="relative z-[10] scroll-mt-24 bg-bg border-t border-line pt-20 md:pt-32 pb-16 md:pb-24"
+    >
       <div className="max-w-[1440px] mx-auto px-5 md:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-20 items-center">
           <div ref={text.ref} className={`reveal ${text.inView ? 'in-view' : ''}`}>
-            <h2 className="font-sans font-medium text-display-md mb-5 md:mb-7">
-              Sem furo. Sem solda. <em className="not-italic text-red italic font-normal">Sem improviso.</em>
+            <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-red mb-4">
+              Interface OBD-II
+            </div>
+            <h2 className="font-sans font-normal text-display-md mb-5 md:mb-7">
+              Sem furo. Sem solda.{' '}
+              <em className="editorial-accent text-red">Sem improviso.</em>
             </h2>
             <p className="text-[15px] md:text-base text-ink-muted leading-relaxed max-w-[440px] mb-7 md:mb-9">
               Reprogramação via porta OBD-II, do mesmo jeito que a montadora atualiza o software de fábrica. Backup do mapa original sempre salvo antes de qualquer alteração.
@@ -101,6 +111,7 @@ export function Device() {
 
           <div
             ref={visual.ref}
+            data-cursor="drag"
             className={`reveal ${visual.inView ? 'in-view' : ''} delay-1 relative aspect-[4/3] bg-bg-surface rounded-3xl overflow-hidden flex items-center justify-center border border-line touch-none cursor-grab active:cursor-grabbing select-none`}
             style={{ perspective: '900px' }}
             onPointerDown={onPointerDown}
@@ -159,7 +170,7 @@ export function Device() {
               </svg>
             </div>
 
-            <div className="drag-spin absolute bottom-6 right-6 w-[76px] h-[76px] border border-red rounded-full flex items-center justify-center font-mono text-[10px] tracking-wider text-red uppercase pointer-events-none">
+            <div className="drag-spin absolute top-4 right-4 sm:top-5 sm:right-5 w-[64px] h-[64px] sm:w-[76px] sm:h-[76px] border border-red rounded-full flex items-center justify-center font-mono text-[9px] sm:text-[10px] tracking-wider text-red uppercase pointer-events-none">
               <span>DRAG ✦</span>
             </div>
 
@@ -168,9 +179,9 @@ export function Device() {
                 onClick={prev}
                 onPointerDown={(e) => e.stopPropagation()}
                 aria-label="Tela anterior"
-                className="w-10 h-10 border border-line-strong rounded-full grid place-items-center bg-bg/60 pointer-events-auto cursor-pointer transition-all hover:bg-bg hover:border-red hover:text-red text-ink"
+                className="lg-icon w-10 h-10 rounded-full grid place-items-center pointer-events-auto cursor-pointer"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3.5 h-3.5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="w-3.5 h-3.5">
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
               </button>
@@ -178,9 +189,9 @@ export function Device() {
                 onClick={next}
                 onPointerDown={(e) => e.stopPropagation()}
                 aria-label="Próxima tela"
-                className="w-10 h-10 border border-line-strong rounded-full grid place-items-center bg-bg/60 pointer-events-auto cursor-pointer transition-all hover:bg-bg hover:border-red hover:text-red text-ink"
+                className="lg-icon w-10 h-10 rounded-full grid place-items-center pointer-events-auto cursor-pointer"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3.5 h-3.5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="w-3.5 h-3.5">
                   <path d="M9 6l6 6-6 6" />
                 </svg>
               </button>

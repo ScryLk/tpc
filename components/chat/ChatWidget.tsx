@@ -853,7 +853,7 @@ export function ChatWidget() {
         type="button"
         onClick={toggle}
         aria-label={open ? 'Fechar assistente' : 'Abrir assistente'}
-        className={`fixed z-[70] bottom-24 md:bottom-24 right-5 w-12 h-12 md:w-14 md:h-14 rounded-full bg-red text-ink grid place-items-center shadow-[0_15px_35px_-10px_rgba(225,38,28,0.6)] hover:bg-red-dark transition-all duration-300 ${open ? 'rotate-90' : ''}`}
+        className={`lg-btn-primary fixed z-[70] bottom-24 md:bottom-24 right-5 w-12 h-12 md:w-14 md:h-14 rounded-full grid place-items-center cursor-pointer ${open ? 'rotate-90' : ''}`}
       >
         {open ? (
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
@@ -899,7 +899,7 @@ export function ChatWidget() {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2.5 bg-bg">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-2.5 bg-bg">
             {messages.map((m) => (
               <Bubble key={m.id} from={m.from}>
                 {m.text}

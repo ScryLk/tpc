@@ -1,7 +1,7 @@
 # Modelos 3D
 
-Coloca o `sportscar.fbx` aqui (renomeado pra lowercase).
+O componente `FerrariStage.tsx` carrega `/models/ferrari.glb` com decodificadores Draco locais em `public/draco/`.
 
-O `CarScene.tsx` referencia `/models/sportscar.fbx`, então o arquivo precisa estar exatamente em `public/models/sportscar.fbx`.
-
-Verifica também o `License.txt` que veio no pack original. Se for CC-BY, adiciona crédito no Footer conforme instrução no README principal.
+- **Modelo:** Ferrari 458 Spider (`ferrari.glb`, ~1,6 MB com compressão Draco)
+- **Autor:** `vicent091036` (via repositório oficial do Three.js)
+- **Licença:** CC BY 4.0 (crédito atribuído no `Footer.tsx`)

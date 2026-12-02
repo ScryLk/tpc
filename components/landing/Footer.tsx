@@ -71,9 +71,9 @@ const SOCIALS: SocialIcon[] = [
 
 export function Footer() {
   return (
-    <footer id="contato" className="pt-14 md:pt-20 pb-28 md:pb-8 border-t border-line">
+    <footer id="contato" className="relative z-[10] bg-bg pt-14 md:pt-20 pb-28 md:pb-24 border-t border-line overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10">
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1.2fr] gap-10 md:gap-12 mb-10 md:mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.2fr] gap-10 md:gap-12 mb-10 md:mb-12">
           <div>
             <Link href="/" className="inline-block mb-5">
               <Logo size={48} />
@@ -90,7 +90,7 @@ export function Footer() {
                   rel={s.external ? 'noopener noreferrer' : undefined}
                   aria-label={s.label}
                   title={s.label}
-                  className="w-11 h-11 rounded-full bg-bg-elevated border border-line grid place-items-center text-ink hover:bg-red hover:border-red hover:text-ink transition-colors"
+                  className="lg-icon w-11 h-11 rounded-full grid place-items-center"
                 >
                   {s.svg}
                 </a>
@@ -115,20 +115,20 @@ export function Footer() {
           <FooterCol
             title="Serviços"
             links={[
-              ['Remap ECU', '#'],
-              ['Chip de pedal', '#'],
-              ['Pop & bang', '#'],
-              ['DPF/EGR off', '#'],
+              ['Estudo da ECU', '#estudo'],
+              ['Ganhos em dinamômetro', '#ganhos'],
+              ['Configurador 3D', '#configurador'],
+              ['Interface OBD-II', '#dispositivo'],
             ]}
           />
 
           <FooterCol
             title="Empresa"
             links={[
-              ['Sobre', '#'],
-              ['Resultados', '#'],
-              ['Garantia', '#'],
-              ['Blog', '#'],
+              ['Manifesto', '#manifesto'],
+              ['Como funciona', '#processo'],
+              ['Resultados reais', '#resultados'],
+              ['Contato', '#contato-form'],
             ]}
           />
 
@@ -168,7 +168,15 @@ export function Footer() {
 
         <div className="flex flex-col md:flex-row justify-between gap-3 pt-6 border-t border-line font-mono text-[11px] text-ink-subtle tracking-wider">
           <span>© 2026 {BUSINESS.legalName.toUpperCase()}</span>
-          <span>BUILT FOR PERFORMANCE</span>
+          <span>MODELO 3D FERRARI 458 POR VICENT091036 (CC BY 4.0) · BUILT FOR PERFORMANCE</span>
+        </div>
+
+        {/* Full-bleed closing watermark */}
+        <div
+          aria-hidden="true"
+          className="watermark-text select-none pointer-events-none font-sans font-medium text-center leading-[0.85] tracking-[-0.06em] text-[clamp(72px,17vw,240px)] mt-8 -mb-6"
+        >
+          TPC
         </div>
       </div>
     </footer>

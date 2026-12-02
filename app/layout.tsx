@@ -1,7 +1,14 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { ContactModalProvider } from '@/lib/contact-modal'
 import { ContactModal } from '@/components/contact/ContactModal'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#000000',
+}
 
 export const metadata: Metadata = {
   title: 'TPC Performance — Reprogramação de injeção eletrônica',

@@ -29,17 +29,17 @@ export function Process() {
   const head = useReveal<HTMLDivElement>()
 
   return (
-    <section className="pt-12 md:pt-16 pb-12 md:pb-16 border-t border-line">
+    <section id="processo" className="relative z-[10] scroll-mt-24 bg-bg pt-16 md:pt-24 pb-16 md:pb-24 border-t border-line">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10">
         <div
           ref={head.ref}
-          className={`reveal ${head.inView ? 'in-view' : ''} text-center mb-12 md:mb-25`}
+          className={`reveal ${head.inView ? 'in-view' : ''} text-center mb-12 md:mb-20`}
         >
           <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-ink-muted mb-5">
             Como funciona
           </div>
-          <h2 className="font-sans font-medium text-display-lg">
-            Quatro horas. <em className="not-italic text-red italic font-normal">Um carro novo.</em>
+          <h2 className="font-sans font-normal text-display-lg">
+            Quatro horas. <em className="editorial-accent text-red">Um carro novo.</em>
           </h2>
         </div>
 
